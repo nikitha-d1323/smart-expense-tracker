@@ -9,7 +9,11 @@ app.use(express.json());
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/expenses', require('./routes/expenses'));
 app.use('/api/budgets', require('./routes/budgets'));
-
+const { categorize } = require('./utils/categorize');
+app.get('/api/categorize', (req, res) =>
+  res.json({ category: categorize(req.query.description || '') })
+);
+app.use('/api/insights', require('./routes/insights'));
 app.use((req, res) => res.status(404).json({ error: 'Route not found' }));
 app.use((err, req, res, next) => {
   console.error(err);

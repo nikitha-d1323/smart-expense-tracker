@@ -1,6 +1,11 @@
 const express = require('express');
 const db = require('../db');
 const router = express.Router();
+const { categorize } = require('../utils/categorize');
+
+// "Auto" or empty means: work it out from the description
+const resolveCategory = (category, description) =>
+  category && category !== 'Auto' ? category : categorize(description);
 
 function validate(body) {
   const errors = [];
@@ -38,7 +43,8 @@ router.post('/', (req, res) => {
   const errors = validate(req.body);
   if (errors.length) return res.status(400).json({ errors });
 
-  const { amount, description, date, category = 'Other', type = 'expense' } = req.body;
+  const { amount, description, date, type = 'expense' } = req.body;
+  const category = resolveCategory(req.body.category, description);
   const result = db
     .prepare('INSERT INTO expenses (amount, category, description, date, type) VALUES (?, ?, ?, ?, ?)')
     .run(amount, category, description.trim(), date, type);
@@ -51,6 +57,7 @@ router.put('/:id', (req, res) => {
   if (!existing) return res.status(404).json({ error: 'Expense not found' });
 
   const merged = { ...existing, ...req.body };
+  merged.category = resolveCategory(merged.category, merged.description);
   const errors = validate(merged);
   if (errors.length) return res.status(400).json({ errors });
 

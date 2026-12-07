@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import { CATEGORIES, formatMoney } from '../constants';
+import { CATEGORIES } from '../constants';
+import BudgetBar from '../components/BudgetBar';
 
 export default function Budgets() {
   const [budgets, setBudgets] = useState([]);
@@ -11,7 +12,8 @@ export default function Budgets() {
 
   async function load() {
     try {
-      setBudgets(await api.getBudgets());
+      const data = await api.getInsights();
+      setBudgets(data.budgets);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -65,22 +67,21 @@ export default function Budgets() {
       </section>
 
       <section className="rounded-xl bg-white p-5 shadow-sm">
-        <h2 className="mb-3 text-lg font-semibold">Your budgets</h2>
+        <h2 className="mb-4 text-lg font-semibold">Your budgets this month</h2>
         {loading && <p className="text-slate-500">Loading...</p>}
         {!loading && budgets.length === 0 && <p className="text-slate-500">No budgets yet.</p>}
-        <ul className="divide-y">
+        <div className="space-y-5">
           {budgets.map((b) => (
-            <li key={b.id} className="flex items-center justify-between py-3">
-              <span className="font-medium">{b.category}</span>
-              <span className="flex items-center gap-4">
-                {formatMoney(b.monthly_limit)} / month
-                <button className="text-sm text-red-600 hover:underline" onClick={() => handleDelete(b.id)}>
-                  Delete
-                </button>
-              </span>
-            </li>
+            <div key={b.id} className="flex items-start gap-4">
+              <div className="flex-1">
+                <BudgetBar category={b.category} spent={b.spent} limit={b.monthly_limit} percent={b.percent} />
+              </div>
+              <button className="text-sm text-red-600 hover:underline" onClick={() => handleDelete(b.id)}>
+                Delete
+              </button>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
     </div>
   );

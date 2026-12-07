@@ -25,4 +25,8 @@ export const api = {
   getBudgets: () => request('/budgets'),
   saveBudget: (body) => request('/budgets', { method: 'POST', body: JSON.stringify(body) }),
   deleteBudget: (id) => request(`/budgets/${id}`, { method: 'DELETE' }),
+
+  getInsights: () => request('/insights'),
+  suggestCategory: (description) =>
+    request(`/categorize?description=${encodeURIComponent(description)}`),
 };

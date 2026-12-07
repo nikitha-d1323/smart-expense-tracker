@@ -1,20 +1,36 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '../api';
 import { CATEGORIES } from '../constants';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Date().toLocaleDateString('en-CA');
 
 export default function ExpenseForm({ initial, onSubmit, onCancel }) {
   const [form, setForm] = useState({
     description: initial?.description ?? '',
     amount: initial?.amount ?? '',
     date: initial?.date ?? today(),
-    category: initial?.category ?? 'Other',
+    category: initial?.category ?? 'Auto',
     type: initial?.type ?? 'expense',
   });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [suggestion, setSuggestion] = useState('');
 
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
+  // Live category suggestion while typing (only when "Auto-detect" is selected)
+  useEffect(() => {
+    if (form.category !== 'Auto' || form.description.trim().length < 3) return;
+    const timer = setTimeout(() => {
+      api.suggestCategory(form.description)
+        .then((r) => setSuggestion(r.category))
+        .catch(() => {});
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [form.description, form.category]);
+
+  const showSuggestion =
+    form.category === 'Auto' && form.description.trim().length >= 3 && suggestion;
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -45,6 +61,7 @@ export default function ExpenseForm({ initial, onSubmit, onCancel }) {
         value={form.amount} onChange={set('amount')} />
       <input className={input} type="date" value={form.date} onChange={set('date')} />
       <select className={input} value={form.category} onChange={set('category')}>
+        <option value="Auto">✨ Auto-detect</option>
         {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
       </select>
       <select className={input} value={form.type} onChange={set('type')}>
@@ -52,7 +69,7 @@ export default function ExpenseForm({ initial, onSubmit, onCancel }) {
         <option value="income">Income</option>
       </select>
 
-      <div className="flex gap-2 sm:col-span-2 lg:col-span-6">
+      <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-6">
         <button disabled={saving}
           className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
           {saving ? 'Saving...' : initial ? 'Update' : 'Add transaction'}
@@ -62,6 +79,9 @@ export default function ExpenseForm({ initial, onSubmit, onCancel }) {
             className="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100">
             Cancel
           </button>
+        )}
+        {showSuggestion && (
+          <p className="self-center text-sm text-indigo-600">✨ Will be filed under: {suggestion}</p>
         )}
         {error && <p className="self-center text-sm text-red-600">{error}</p>}
       </div>

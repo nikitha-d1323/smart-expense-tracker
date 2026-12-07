@@ -2,3 +2,5 @@
 .env
 *.db
 dist
+*.db-shm
+*.db-wal

@@ -1,1 +1,51 @@
 @import "tailwindcss";
+
+/* Tailwind v4 draws borders in the text color by default, which looks harsh.
+   Set a soft default; any border-* class on an element still wins. */
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: #e2e8f0;
+  }
+  html.dark *, html.dark ::after, html.dark ::before {
+    border-color: #334155;
+  }
+}
+
+/* Dark mode */
+html.dark { color-scheme: dark; }
+html.dark body { background-color: #0f172a; color: #e2e8f0; }
+
+html.dark .bg-white { background-color: #1e293b; }
+html.dark .bg-slate-50 { background-color: #0f172a; }
+html.dark .bg-slate-100 { background-color: #334155; }
+html.dark .bg-slate-200 { background-color: #475569; }
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-200:hover { background-color: #334155; }
+
+html.dark .text-slate-900 { color: #f1f5f9; }
+html.dark .text-slate-700,
+html.dark .text-slate-600 { color: #cbd5e1; }
+html.dark .text-slate-500,
+html.dark .text-slate-400 { color: #94a3b8; }
+
+html.dark .border-slate-300 { border-color: #475569; }
+html.dark .border-slate-200 { border-color: #334155; }
+
+/* Insight boxes and error messages */
+html.dark .bg-red-50 { background-color: #450a0a; }
+html.dark .text-red-800, html.dark .text-red-700 { color: #fecaca; }
+html.dark .border-red-200 { border-color: #7f1d1d; }
+html.dark .bg-amber-50 { background-color: #451a03; }
+html.dark .text-amber-800 { color: #fde68a; }
+html.dark .border-amber-200 { border-color: #78350f; }
+html.dark .bg-emerald-50 { background-color: #022c22; }
+html.dark .text-emerald-800 { color: #a7f3d0; }
+html.dark .border-emerald-200 { border-color: #065f46; }
+
+/* Charts */
+html.dark .recharts-text { fill: #cbd5e1; }
+html.dark .recharts-legend-item-text { color: #cbd5e1 !important; }
+html.dark .recharts-default-tooltip {
+  background-color: #1e293b !important;
+  border-color: #475569 !important;
+}
